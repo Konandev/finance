@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Connexion — Mon Budget</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 20px;
+    }
+    .card {
+      background: white;
+      padding: 40px;
+      border-radius: 16px;
+      box-shadow: 0 20px 50px rgba(0,0,0,.2);
+      max-width: 420px;
+      width: 100%;
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: 26px;
+      color: #1f2a44;
+    }
+    p.sub {
+      color: #6b7280;
+      margin: 0 0 28px;
+      font-size: 14px;
+    }
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin: 16px 0 6px;
+      color: #374151;
+    }
+    input {
+      width: 100%;
+      padding: 12px 14px;
+      border: 2px solid #e5e7eb;
+      border-radius: 10px;
+      font-size: 15px;
+      font-family: inherit;
+      transition: border-color .15s;
+    }
+    input:focus {
+      outline: none;
+      border-color: #4f46e5;
+    }
+
+    /* --- Champ mot de passe avec bouton Afficher/Masquer --- */
+    .password-wrap { position: relative; }
+    .password-wrap input { padding-right: 90px; }
+    .toggle-password {
+      position: absolute;
+      top: 50%;
+      right: 8px;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 8px 10px;
+      margin: 0;
+      width: auto;
+      font-size: 13px;
+      font-family: inherit;
+      font-weight: 500;
+      line-height: 1;
+      color: #4f46e5;
+      border-radius: 8px;
+      transition: background .15s;
+    }
+    .toggle-password:hover { background: #eef2ff; }
+    /* --- Fin --- */
+
+    button[type="submit"] {
+      width: 100%;
+      padding: 13px;
+      margin-top: 24px;
+      background: #4f46e5;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background .15s;
+    }
+    button[type="submit"]:hover:not(:disabled) { background: #4338ca; }
+    button[type="submit"]:disabled { opacity: .6; cursor: not-allowed; }
+
+    .error {
+      background: #fee2e2;
+      color: #b91c1c;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      margin-top: 16px;
+      display: none;
+    }
+    .error.show { display: block; }
+    .footer {
+      text-align: center;
+      margin-top: 24px;
+      font-size: 14px;
+      color: #6b7280;
+    }
+    .footer a {
+      color: #4f46e5;
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .footer a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Connexion</h1>
+    <p class="sub">Accédez à votre tableau de bord.</p>
+
+    <form id="form">
+      <label for="username">Nom d'utilisateur ou email</label>
+      <input id="username" name="username" required autocomplete="username">
+
+      <label for="password">Mot de passe</label>
+      <div class="password-wrap">
+        <input id="password" name="password" type="password" required autocomplete="current-password">
+        <button type="button" class="toggle-password" data-target="password">Afficher</button>
+      </div>
+
+      <button type="submit">Se connecter</button>
+    </form>
+
+    <div class="error" id="error"></div>
+
+    <p class="footer">
+      Pas encore de compte ? <a href="/register.html">Créer un compte</a>
+    </p>
+  </div>
+
+  <script>
+    const form = document.getElementById('form');
+    const errorBox = document.getElementById('error');
+    const btn = form.querySelector('button[type="submit"]');
+
+    // --- Bouton Afficher / Masquer le mot de passe ---
+    document.querySelectorAll('.toggle-password').forEach((toggleBtn) => {
+      toggleBtn.addEventListener('click', () => {
+        const input = document.getElementById(toggleBtn.dataset.target);
+        const isHidden = input.type === 'password';
+        input.type = isHidden ? 'text' : 'password';
+        toggleBtn.textContent = isHidden ? 'Masquer' : 'Afficher';
+        input.focus();
+      });
+    });
+
+    // --- Soumission du formulaire ---
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      errorBox.classList.remove('show');
+      btn.disabled = true;
+      btn.textContent = 'Connexion...';
+
+      try {
+        const data = Object.fromEntries(new FormData(form));
+        const res = await fetch('/api/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data)
+        });
+        const json = await res.json();
+        if (res.ok) {
+          window.location.href = '/dashboard';
+        } else {
+          errorBox.textContent = (json.errors || ['Identifiants invalides.']).join(' ');
+          errorBox.classList.add('show');
+        }
+      } catch (err) {
+        errorBox.textContent = 'Erreur réseau. Réessayez.';
+        errorBox.classList.add('show');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Se connecter';
+      }
+    });
+  </script>
+</body>
+</html>

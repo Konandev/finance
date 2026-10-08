@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Créer un compte — Mon Budget</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: system-ui, -apple-system, sans-serif; background: #f3f4f6;
+           display: flex; align-items: center; justify-content: center;
+           min-height: 100vh; margin: 0; padding: 20px; }
+    .card { background: white; padding: 40px; border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,.08); max-width: 400px; width: 100%; }
+    h1 { margin: 0 0 8px; font-size: 24px; }
+    p.sub { color: #6b7280; margin: 0 0 24px; font-size: 14px; }
+    label { display: block; font-size: 13px; font-weight: 500;
+            margin: 16px 0 6px; color: #374151; }
+    input { width: 100%; padding: 10px 12px; border: 1px solid #d1d5db;
+            border-radius: 8px; font-size: 14px; font-family: inherit; }
+    input:focus { outline: 2px solid #4f46e5; border-color: transparent; }
+    button { width: 100%; padding: 12px; margin-top: 24px;
+             background: #4f46e5; color: white; border: none;
+             border-radius: 8px; font-size: 15px; font-weight: 600;
+             cursor: pointer; font-family: inherit; }
+    button:hover { background: #4338ca; }
+    button:disabled { opacity: .6; cursor: not-allowed; }
+    .error { background: #fee2e2; color: #b91c1c; padding: 10px 14px;
+             border-radius: 8px; font-size: 13px; margin-top: 16px;
+             display: none; }
+    .error.show { display: block; }
+    .footer { text-align: center; margin-top: 24px; font-size: 14px; color: #6b7280; }
+    .footer a { color: #4f46e5; text-decoration: none; font-weight: 500; }
+    .footer a:hover { text-decoration: underline; }
+
+    /* --- Champ mot de passe avec bouton Afficher/Masquer --- */
+    .password-wrap { position: relative; }
+    .password-wrap input { padding-right: 90px; }
+    .toggle-password {
+      position: absolute;
+      top: 50%;
+      right: 8px;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 8px 10px;
+      margin: 0;
+      width: auto;
+      font-size: 13px;
+      font-family: inherit;
+      font-weight: 500;
+      line-height: 1;
+      color: #4f46e5;
+      border-radius: 6px;
+      transition: background .15s;
+    }
+    .toggle-password:hover { background: #eef2ff; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Créer un compte</h1>
+    <p class="sub">Rejoignez Mon Budget en 30 secondes.</p>
+
+    <form id="form">
+      <label for="username">Nom d'utilisateur</label>
+      <input id="username" name="username" required minlength="3" autocomplete="username">
+
+      <label for="email">Email</label>
+      <input id="email" name="email" type="email" required autocomplete="email">
+
+      <label for="password">Mot de passe</label>
+      <div class="password-wrap">
+        <input id="password" name="password" type="password" required minlength="6" autocomplete="new-password">
+        <button type="button" class="toggle-password" data-target="password">Afficher</button>
+      </div>
+
+      <button type="submit">Créer mon compte</button>
+    </form>
+
+    <div class="error" id="error"></div>
+
+    <p class="footer">
+      Déjà un compte ? <a href="/login.html">Se connecter</a>
+    </p>
+  </div>
+
+  <script>
+    const form = document.getElementById('form');
+    const errorBox = document.getElementById('error');
+    const btn = form.querySelector('button[type="submit"]');
+
+    // --- Bouton Afficher / Masquer le mot de passe ---
+    document.querySelectorAll('.toggle-password').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const input = document.getElementById(btn.dataset.target);
+        const isHidden = input.type === 'password';
+        input.type = isHidden ? 'text' : 'password';
+        btn.textContent = isHidden ? 'Masquer' : 'Afficher';
+        input.focus();
+      });
+    });
+
+    // --- Soumission du formulaire ---
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      errorBox.classList.remove('show');
+      btn.disabled = true;
+      btn.textContent = 'Création...';
+
+      try {
+        const data = Object.fromEntries(new FormData(form));
+        const res = await fetch('/api/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data)
+        });
+        const json = await res.json();
+        if (res.ok) {
+          window.location.href = '/dashboard';
+        } else {
+          errorBox.textContent = (json.errors || ['Erreur inconnue.']).join(' ');
+          errorBox.classList.add('show');
+        }
+      } catch (err) {
+        errorBox.textContent = 'Erreur réseau. Réessayez.';
+        errorBox.classList.add('show');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Créer mon compte';
+      }
+    });
+  </script>
+</body>
+</html>
