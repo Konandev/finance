@@ -1,95 +1,135 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Tableau de bord — Mon Budget</title>
-  <style>
-    * { box-sizing: border-box; }
-    body { font-family: system-ui, -apple-system, sans-serif; margin: 0;
-           background: #f3f4f6; color: #111827; }
-    header { background: #1f2a44; color: white; padding: 16px 32px;
-             display: flex; justify-content: space-between; align-items: center; }
-    header h1 { margin: 0; font-size: 20px; }
-    header .user { display: flex; align-items: center; gap: 16px; font-size: 14px; }
-    header button { background: rgba(255,255,255,.15); border: 1px solid rgba(255,255,255,.2);
-                    color: white; padding: 8px 16px; border-radius: 6px;
-                    cursor: pointer; font-family: inherit; font-size: 14px; }
-    header button:hover { background: rgba(255,255,255,.25); }
-    main { max-width: 1100px; margin: 32px auto; padding: 0 20px; }
-    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-             gap: 16px; margin-bottom: 32px; }
-    .stat { background: white; padding: 20px; border-radius: 10px;
-            box-shadow: 0 1px 3px rgba(0,0,0,.06); }
-    .stat .label { color: #6b7280; font-size: 13px; margin-bottom: 8px; }
-    .stat .value { font-size: 26px; font-weight: 700; }
-    .stat .delta { font-size: 13px; margin-top: 6px; }
-    .stat .delta.up { color: #dc2626; }    /* hausse dépenses = rouge */
-    .stat .delta.down { color: #16a34a; }  /* baisse = vert */
-    .card { background: white; padding: 24px; border-radius: 10px;
-            box-shadow: 0 1px 3px rgba(0,0,0,.06); margin-bottom: 24px; }
-    .card h2 { margin: 0 0 16px; font-size: 16px; color: #374151; }
-    .loading { color: #6b7280; font-size: 14px; }
-  </style>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>👛</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script>
+    (function () {
+      var t = localStorage.getItem('theme');
+      if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', t);
+    })();
+  </script>
 </head>
 <body>
-  <header>
-    <h1>💰 Mon Budget</h1>
-    <div class="user">
-     <span>Bonjour <strong id="username">…</strong></span>
-     <a href="/profile.html" style="color:#a5b4fc; text-decoration:none; font-size:14px;">👤 Mon profil</a>
-     <button id="logout">Déconnexion</button>
-    </div>
+  <header class="page-header">
+    <a class="topbar-brand" href="/">
+      <span class="brand-logo sm">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="19" height="19" aria-hidden="true"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg>
+      </span>
+      <span>Mon Budget</span>
+    </a>
+    <nav class="page-nav">
+      <a href="/">Dépenses</a>
+      <a href="/dashboard" class="active">Tableau de bord</a>
+      <a href="/profile.html">Mon profil</a>
+      <button type="button" class="logout" id="logout">Déconnexion</button>
+    </nav>
   </header>
 
-  <main>
-    <div class="stats">
-      <div class="stat">
-        <div class="label">Total du mois</div>
-        <div class="value" id="total">—</div>
-        <div class="delta" id="total-delta"></div>
-      </div>
-      <div class="stat">
-        <div class="label">Nombre de dépenses</div>
-        <div class="value" id="count">—</div>
-        <div class="delta" id="count-delta"></div>
-      </div>
-      <div class="stat">
-        <div class="label">Dépense moyenne</div>
-        <div class="value" id="avg">—</div>
-      </div>
-      <div class="stat">
-        <div class="label">Plus grosse dépense</div>
-        <div class="value" id="max">—</div>
-        <div class="delta" id="max-cat"></div>
+  <main class="content dashboard-content">
+    <div class="hello">
+      <span class="avatar avatar-lg" id="dashboardAvatar">M</span>
+      <div>
+        <h1>Bonjour, <span id="username">…</span> !</h1>
+        <p>Voici votre résumé du mois en cours.</p>
       </div>
     </div>
 
-    <div class="card">
+    <div class="kpis">
+      <article class="card kpi">
+        <div class="kpi-icon green">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg>
+        </div>
+        <div>
+          <div class="kpi-label">Total du mois</div>
+          <div class="kpi-value" id="total">—</div>
+          <div class="kpi-delta" id="total-delta"></div>
+        </div>
+      </article>
+
+      <article class="card kpi">
+        <div class="kpi-icon blue">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>
+        </div>
+        <div>
+          <div class="kpi-label">Nombre de dépenses</div>
+          <div class="kpi-value" id="count">—</div>
+          <div class="kpi-delta" id="count-delta"></div>
+        </div>
+      </article>
+
+      <article class="card kpi">
+        <div class="kpi-icon purple">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
+        </div>
+        <div>
+          <div class="kpi-label">Dépense moyenne</div>
+          <div class="kpi-value" id="avg">—</div>
+        </div>
+      </article>
+
+      <article class="card kpi">
+        <div class="kpi-icon red">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 17 6-6 4 4 8-8"/><path d="M17 7h4v4"/></svg>
+        </div>
+        <div>
+          <div class="kpi-label">Plus grande dépense</div>
+          <div class="kpi-value" id="max">—</div>
+          <div class="kpi-delta muted" id="max-cat"></div>
+        </div>
+      </article>
+    </div>
+
+    <article class="card">
       <h2>Répartition par catégorie</h2>
-      <div id="bycat" class="loading">Chargement…</div>
-    </div>
+      <div id="bycat" class="cat-list">
+        <p class="empty-state">Chargement…</p>
+      </div>
+    </article>
 
-    <p style="text-align:center; margin-top: 40px;">
-      <a href="/" style="color:#4f46e5;">→ Aller à la gestion complète des dépenses</a>
-    </p>
+    <div class="dashboard-cta">
+      <a class="btn primary" href="/">Gérer toutes mes dépenses →</a>
+    </div>
   </main>
 
   <script>
-    // Formater un montant en FCFA
     const fmt = (n) => new Intl.NumberFormat('fr-FR').format(n) + ' FCFA';
     const pct = (d) => d === null ? '—' : (d > 0 ? '+' : '') + d + ' %';
+    const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const CAT_COLORS = {
+      Alimentation: '#3b82f6', Transport: '#f59e0b', Loisirs: '#22c55e',
+      Logement: '#8b5cf6', Santé: '#ef4565', 'Éducation': '#14b8a6', Autres: '#94a3b8'
+    };
 
-    // Vérifier qui est connecté
+    function setAvatar(el, user) {
+      if (!el) return;
+      if (user.avatar) {
+        el.textContent = '';
+        el.classList.add('has-photo');
+        el.style.backgroundImage = `url("${user.avatar}")`;
+      } else {
+        el.classList.remove('has-photo');
+        el.style.backgroundImage = '';
+        el.textContent = (String(user.username || '?').charAt(0) || '?').toUpperCase();
+      }
+    }
+
     async function checkAuth() {
       const res = await fetch('/api/me');
       if (!res.ok) { window.location.href = '/login.html'; return null; }
       const u = await res.json();
       document.getElementById('username').textContent = u.username;
+      setAvatar(document.getElementById('dashboardAvatar'), u);
       return u;
     }
 
-    // Charger le résumé
     async function loadSummary() {
       const res = await fetch('/api/summary');
       if (res.status === 401) { window.location.href = '/login.html'; return; }
@@ -99,43 +139,43 @@
       document.getElementById('count').textContent = s.count;
       document.getElementById('avg').textContent = fmt(s.average);
       document.getElementById('max').textContent = fmt(s.max);
-      document.getElementById('max-cat').textContent = s.maxCategory ? '📌 ' + s.maxCategory : '';
+      document.getElementById('max-cat').textContent = s.maxCategory || '—';
 
       const td = document.getElementById('total-delta');
       td.textContent = pct(s.delta.total) + ' vs mois précédent';
-      td.className = 'delta ' + (s.delta.total > 0 ? 'up' : s.delta.total < 0 ? 'down' : '');
+      td.className = 'kpi-delta ' + (s.delta.total > 0 ? 'danger' : s.delta.total < 0 ? 'success' : 'muted');
 
       const cd = document.getElementById('count-delta');
       const d = s.delta.count;
       cd.textContent = (d > 0 ? '+' : '') + d + ' dépense(s)';
-      cd.className = 'delta ' + (d > 0 ? 'up' : d < 0 ? 'down' : '');
+      cd.className = 'kpi-delta ' + (d > 0 ? 'danger' : d < 0 ? 'success' : 'muted');
 
       const box = document.getElementById('bycat');
       if (!s.byCategory.length) {
-        box.textContent = 'Aucune dépense ce mois-ci.';
+        box.innerHTML = '<p class="empty-state">Aucune dépense ce mois-ci.</p>';
       } else {
         const max = Math.max(...s.byCategory.map(c => c.total));
-        box.innerHTML = s.byCategory.map(c => `
-          <div style="margin-bottom:12px;">
-            <div style="display:flex; justify-content:space-between; font-size:14px; margin-bottom:4px;">
-              <span>${c.category}</span>
-              <strong>${fmt(c.total)}</strong>
-            </div>
-            <div style="background:#e5e7eb; border-radius:4px; height:8px; overflow:hidden;">
-              <div style="width:${(c.total / max * 100).toFixed(1)}%; height:100%; background:#4f46e5;"></div>
-            </div>
-          </div>
-        `).join('');
+        const total = s.byCategory.reduce((a, c) => a + c.total, 0);
+        box.innerHTML = s.byCategory.map(c => {
+          const color = CAT_COLORS[c.category] || '#3b6df6';
+          const share = total ? (c.total / total * 100) : 0;
+          return `
+            <div>
+              <div class="cat-row-head">
+                <span class="cat-name"><span class="dot" style="background:${color}"></span>${esc(c.category)}</span>
+                <strong>${fmt(c.total)}<span class="cat-pct">${share.toFixed(0)} %</span></strong>
+              </div>
+              <div class="bar-track"><div class="bar-fill" style="width:${(c.total / max * 100).toFixed(1)}%;background:${color}"></div></div>
+            </div>`;
+        }).join('');
       }
     }
 
-    // Déconnexion
     document.getElementById('logout').addEventListener('click', async () => {
       await fetch('/api/logout', { method: 'POST' });
       window.location.href = '/login.html';
     });
 
-    // Init
     (async () => {
       const u = await checkAuth();
       if (u) loadSummary();

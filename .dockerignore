@@ -1,0 +1,23 @@
+node_modules
+npm-debug.log*
+
+.git
+.gitignore
+.gitattributes
+
+# Bases de données locales (persistées via volume en production)
+budget.db
+budget.db-shm
+budget.db-wal
+sessions.db
+
+# Fichiers Docker / docs
+Dockerfile
+docker-compose.yml
+.dockerignore
+*.md
+
+# Divers
+.env
+.env.*
+.DS_Store

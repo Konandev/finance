@@ -24,7 +24,7 @@ router.post('/register', async (req, res) => {
 
     req.session.userId = info.lastInsertRowid;
     req.session.username = username;
-    res.status(201).json({ id: info.lastInsertRowid, username, email });
+    res.status(201).json({ id: info.lastInsertRowid, username, email, avatar: null });
   } catch (err) {
     if (err.code === 'SQLITE_CONSTRAINT_UNIQUE') {
       return res.status(400).json({ errors: ['Nom d\'utilisateur ou email déjà utilisé.'] });
@@ -34,7 +34,7 @@ router.post('/register', async (req, res) => {
   }
 });
 
-// POST /api/login
+/// POST /api/login
 router.post('/login', async (req, res) => {
   const identifier = String(req.body.username || '').trim();
   const password = String(req.body.password || '');
@@ -47,20 +47,63 @@ router.post('/login', async (req, res) => {
     return res.status(401).json({ errors: ['Identifiants invalides.'] });
   }
 
-  req.session.userId = user.id;
-  req.session.username = user.username;
-  res.json({ id: user.id, username: user.username, email: user.email });
+  // ✅ Régénérer la session pour éviter la fixation de session
+  req.session.regenerate((err) => {
+    if (err) {
+      console.error(err);
+      return res.status(500).json({ errors: ['Erreur serveur.'] });
+    }
+    req.session.userId = user.id;
+    req.session.username = user.username;
+    res.json({ id: user.id, username: user.username, email: user.email, avatar: user.avatar || null });
+  });
 });
 
 // POST /api/logout
 router.post('/logout', (req, res) => {
-  req.session.destroy(() => res.json({ success: true }));
+  req.session.destroy((err) => {
+    if (err) {
+      console.error(err);
+      return res.status(500).json({ errors: ['Erreur serveur.'] });
+    }
+    res.clearCookie('connect.sid'); // nom par défaut du cookie de session
+    res.json({ success: true });
+  });
 });
 
 // GET /api/me
 router.get('/me', (req, res) => {
   if (!req.session.userId) return res.status(401).json({ errors: ['Non connecté.'] });
-  res.json({ id: req.session.userId, username: req.session.username });
+  const user = db.prepare('SELECT avatar FROM users WHERE id = ?').get(req.session.userId);
+  if (!user) return res.status(401).json({ errors: ['Non connecté.'] });
+  res.json({ id: req.session.userId, username: req.session.username, avatar: user.avatar || null });
+});
+
+// POST /api/profile/avatar — enregistrer une photo de profil (data URL)
+router.post('/profile/avatar', (req, res) => {
+  if (!req.session.userId) return res.status(401).json({ errors: ['Non authentifié.'] });
+
+  const avatar = typeof req.body.avatar === 'string' ? req.body.avatar.trim() : '';
+  if (!avatar) return res.status(400).json({ errors: ['Aucune image fournie.'] });
+  if (avatar.length > 2_500_000) {
+    return res.status(413).json({ errors: ['Image trop lourde (2 Mo maximum).'] });
+  }
+  if (!/^data:image\/(?:png|jpe?g|webp);base64,[A-Za-z0-9+/=]+$/.test(avatar)) {
+    return res.status(400).json({ errors: ['Format d\'image non pris en charge.'] });
+  }
+
+  const info = db.prepare('UPDATE users SET avatar = ? WHERE id = ?').run(avatar, req.session.userId);
+  if (!info.changes) return res.status(404).json({ errors: ['Utilisateur introuvable.'] });
+  res.json({ success: true, avatar });
+});
+
+// DELETE /api/profile/avatar — supprimer la photo de profil
+router.delete('/profile/avatar', (req, res) => {
+  if (!req.session.userId) return res.status(401).json({ errors: ['Non authentifié.'] });
+
+  const info = db.prepare('UPDATE users SET avatar = NULL WHERE id = ?').run(req.session.userId);
+  if (!info.changes) return res.status(404).json({ errors: ['Utilisateur introuvable.'] });
+  res.json({ success: true, avatar: null });
 });
 // POST /api/change-password
 router.post('/change-password', async (req, res) => {

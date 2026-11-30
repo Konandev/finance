@@ -37,6 +37,10 @@ const ICONS = {
   heart: '<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/><path d="M3.22 12H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27"/>',
   cap: '<path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/>',
   more: '<circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+  'log-out': '<path d="m16 17 5-5-5-5"/><path d="M21 12H9"/><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>',
+  'layout-dashboard': '<rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/>',
+  'trending-up': '<path d="m3 17 6-6 4 4 8-8"/><path d="M17 7h4v4"/>',
 };
 // Vérification de session au chargement
 (async () => {
@@ -44,11 +48,16 @@ const ICONS = {
     const res = await fetch('/api/me');
     if (res.ok) {
       const u = await res.json();
-      const bar = document.getElementById('user-bar');
-      if (bar) {
-        bar.style.display = 'block';
-        document.getElementById('user-name').textContent = u.username;
-        document.getElementById('logout-btn').addEventListener('click', async () => {
+      const name = String(u.username || '').trim();
+      const nameEl = document.getElementById('userName');
+      const avatarEl = document.getElementById('userAvatar');
+      const greetingEl = document.getElementById('greeting');
+      if (nameEl) nameEl.textContent = name || 'Mon compte';
+      setAvatar(avatarEl, u.avatar, name);
+      if (greetingEl) greetingEl.textContent = name ? `Bonjour, ${name} !` : 'Bonjour !';
+      const logoutBtn = document.getElementById('logoutBtn');
+      if (logoutBtn) {
+        logoutBtn.addEventListener('click', async () => {
           await fetch('/api/logout', { method: 'POST' });
           window.location.href = '/login.html';
         });
@@ -95,6 +104,19 @@ const fcfa = (n) => nf.format(n).replace(/\u202f/g, '\u00a0') + '\u00a0FCFA';
 const num = (n) => nf.format(n).replace(/\u202f/g, '\u00a0');
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
+function setAvatar(el, avatar, name) {
+  if (!el) return;
+  if (avatar) {
+    el.textContent = '';
+    el.classList.add('has-photo');
+    el.style.backgroundImage = `url("${avatar}")`;
+  } else {
+    el.classList.remove('has-photo');
+    el.style.backgroundImage = '';
+    el.textContent = (String(name || '?').charAt(0) || '?').toUpperCase();
+  }
+}
+
 const pad = (n) => String(n).padStart(2, '0');
 const todayISO = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
 const monthOf = (iso) => iso.slice(0, 7);
@@ -138,6 +160,7 @@ function setTheme(t) {
   $('#themeBtn').dataset.icon = t === 'dark' ? 'moon' : 'sun';
   paintIcons();
   if (state.view === 'stats') renderStats();
+  if (state.summary && state.view === 'dashboard') renderDonut(state.summary);
   updateDonutBorder();
 }
 const isDark = () => document.documentElement.getAttribute('data-theme') === 'dark';
@@ -261,7 +284,7 @@ function renderDonut(s) {
     : '<li class="empty">Aucune dépense ce mois-ci.</li>';
 
   const data = rows.length ? rows.map((r) => r.total) : [1];
-  const colors = rows.length ? rows.map((r) => CATEGORIES[r.category].color) : ['#d6deea'];
+  const colors = rows.length ? rows.map((r) => CATEGORIES[r.category].color) : [isDark() ? '#1e2e48' : '#d6deea'];
   const border = getComputedStyle(document.documentElement).getPropertyValue('--card').trim();
 
   if (!donutChart) {
@@ -427,7 +450,25 @@ $('#themeToggle').addEventListener('change', (e) => setTheme(e.target.checked ? 
 $('#themeBtn').addEventListener('click', () => setTheme(isDark() ? 'light' : 'dark'));
 $('#menuBtn').addEventListener('click', openMenu);
 $('#scrim').addEventListener('click', closeMenu);
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMenu(); });
+
+/* ---------- Menu utilisateur ---------- */
+const userMenu = $('#userMenu');
+const userMenuBtn = $('#userMenuBtn');
+function closeUserMenu() {
+  if (!userMenu) return;
+  userMenu.classList.remove('open');
+  userMenuBtn.setAttribute('aria-expanded', 'false');
+}
+if (userMenu && userMenuBtn) {
+  userMenuBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const open = userMenu.classList.toggle('open');
+    userMenuBtn.setAttribute('aria-expanded', String(open));
+  });
+  document.addEventListener('click', (e) => { if (!e.target.closest('#userMenu')) closeUserMenu(); });
+}
+
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeMenu(); closeUserMenu(); } });
 
 /* ---------- Démarrage ---------- */
 $('#year').textContent = new Date().getFullYear();

@@ -1,192 +1,233 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Mon profil — Mon Budget</title>
-  <style>
-    * { box-sizing: border-box; }
-    body {
-      font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
-      background: #f9fafb;
-      margin: 0;
-      min-height: 100vh;
-    }
-    header {
-      background: #1f2a44;
-      color: white;
-      padding: 16px 32px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    header h1 { margin: 0; font-size: 20px; }
-    header nav { display: flex; gap: 20px; align-items: center; font-size: 14px; }
-    header nav a {
-      color: #a5b4fc;
-      text-decoration: none;
-    }
-    header nav a:hover { text-decoration: underline; }
-    header nav a.active { color: white; font-weight: 600; }
-    header button {
-      background: rgba(255,255,255,.15);
-      border: 1px solid rgba(255,255,255,.2);
-      color: white;
-      padding: 8px 16px;
-      border-radius: 6px;
-      cursor: pointer;
-      font-family: inherit;
-      font-size: 14px;
-    }
-    header button:hover { background: rgba(255,255,255,.25); }
-
-    main {
-      max-width: 520px;
-      margin: 40px auto;
-      padding: 0 20px;
-    }
-
-    .card {
-      background: white;
-      padding: 32px;
-      border-radius: 12px;
-      border: 1px solid #e5e7eb;
-      box-shadow: 0 4px 20px rgba(0,0,0,.04);
-    }
-    h2 {
-      margin: 0 0 8px;
-      font-size: 22px;
-      color: #1f2a44;
-    }
-    p.sub {
-      color: #6b7280;
-      margin: 0 0 28px;
-      font-size: 14px;
-    }
-    label {
-      display: block;
-      font-size: 13px;
-      font-weight: 600;
-      margin: 16px 0 6px;
-      color: #374151;
-    }
-    .password-wrap { position: relative; }
-    .password-wrap input { padding-right: 90px; }
-    input {
-      width: 100%;
-      padding: 12px 14px;
-      border: 2px solid #e5e7eb;
-      border-radius: 10px;
-      font-size: 15px;
-      font-family: inherit;
-      transition: border-color .15s;
-    }
-    input:focus {
-      outline: none;
-      border-color: #4f46e5;
-    }
-    .toggle-password {
-      position: absolute;
-      top: 50%;
-      right: 8px;
-      transform: translateY(-50%);
-      background: none;
-      border: none;
-      cursor: pointer;
-      padding: 8px 10px;
-      margin: 0;
-      width: auto;
-      font-size: 13px;
-      font-family: inherit;
-      font-weight: 500;
-      line-height: 1;
-      color: #4f46e5;
-      border-radius: 8px;
-      transition: background .15s;
-    }
-    .toggle-password:hover {
-      background: #eef2ff;
-    }
-    .toggle-password:disabled {
-      opacity: .6;
-      cursor: not-allowed;
-    }
-    button[type="submit"] {
-      width: 100%;
-      padding: 13px;
-      margin-top: 24px;
-      background: #4f46e5;
-      color: white;
-      border: none;
-      border-radius: 10px;
-      font-size: 15px;
-      font-weight: 600;
-      cursor: pointer;
-      font-family: inherit;
-      transition: background .15s;
-    }
-    button[type="submit"]:hover:not(:disabled) { background: #4338ca; }
-    button[type="submit"]:disabled { opacity: .6; cursor: not-allowed; }
-
-    .msg {
-      padding: 12px 14px;
-      border-radius: 10px;
-      font-size: 13px;
-      margin-top: 16px;
-      display: none;
-    }
-    .msg.error { background: #fee2e2; color: #b91c1c; }
-    .msg.success { background: #dcfce7; color: #166534; }
-    .msg.show { display: block; }
-  </style>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>👛</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script>
+    (function () {
+      var t = localStorage.getItem('theme');
+      if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', t);
+    })();
+  </script>
 </head>
 <body>
-  <header>
-    <h1>Mon Budget</h1>
-    <nav>
-      <a href="/dashboard">Dashboard</a>
+  <header class="page-header">
+    <a class="topbar-brand" href="/">
+      <span class="brand-logo sm">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="19" height="19" aria-hidden="true"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg>
+      </span>
+      <span>Mon Budget</span>
+    </a>
+    <nav class="page-nav">
       <a href="/">Dépenses</a>
+      <a href="/dashboard">Tableau de bord</a>
       <a href="/profile.html" class="active">Profil</a>
-      <button id="logout">Déconnexion</button>
+      <button type="button" class="logout" id="logout">Déconnexion</button>
     </nav>
   </header>
 
-  <main>
-    <div class="card">
-      <h2>Changer mon mot de passe</h2>
-      <p class="sub">Pour votre sécurité, saisissez votre mot de passe actuel avant de le modifier.</p>
+  <main class="content profile-content">
+    <div class="page-head">
+      <div>
+        <h1>Mon profil</h1>
+        <p>Gérez vos informations et la sécurité de votre compte.</p>
+      </div>
+    </div>
 
-      <form id="form">
-        <label for="currentPassword">Mot de passe actuel</label>
-        <div class="password-wrap">
-          <input id="currentPassword" name="currentPassword" type="password" required autocomplete="current-password">
-          <button type="button" class="toggle-password" data-target="currentPassword">Afficher</button>
+    <div class="profile-grid">
+      <aside class="card profile-card">
+        <div class="profile-avatar" id="profileAvatar">M</div>
+        <h2 id="profileName">Mon compte</h2>
+        <p class="muted-text">Connecté à Mon Budget</p>
+        <div class="avatar-actions">
+          <button type="button" class="btn outline sm" id="changeAvatarBtn">Changer la photo</button>
+          <input type="file" id="avatarInput" accept="image/png,image/jpeg,image/webp" hidden>
+          <button type="button" class="link-btn" id="removeAvatarBtn" hidden>Supprimer la photo</button>
+          <p class="msg" id="avatarMsg" role="status"></p>
         </div>
-
-        <label for="newPassword">Nouveau mot de passe</label>
-        <div class="password-wrap">
-          <input id="newPassword" name="newPassword" type="password" required minlength="6" autocomplete="new-password">
-          <button type="button" class="toggle-password" data-target="newPassword">Afficher</button>
+        <div class="profile-meta">
+          <div class="meta-row"><span>Tableau de bord</span><a class="link" href="/dashboard">Ouvrir →</a></div>
+          <div class="meta-row"><span>Dépenses</span><a class="link" href="/">Gérer →</a></div>
         </div>
+      </aside>
 
-        <label for="confirmPassword">Confirmer le nouveau mot de passe</label>
-        <div class="password-wrap">
-          <input id="confirmPassword" name="confirmPassword" type="password" required minlength="6" autocomplete="new-password">
-          <button type="button" class="toggle-password" data-target="confirmPassword">Afficher</button>
-        </div>
+      <section class="card">
+        <h2>Changer mon mot de passe</h2>
+        <p class="muted-text" style="margin-top:-8px;margin-bottom:20px;">Pour votre sécurité, saisissez votre mot de passe actuel avant de le modifier.</p>
 
-        <button type="submit">Modifier mon mot de passe</button>
-      </form>
+        <form id="form">
+          <div class="form-group">
+            <label for="currentPassword">Mot de passe actuel</label>
+            <div class="password-wrap">
+              <input id="currentPassword" name="currentPassword" type="password" class="field" required autocomplete="current-password">
+              <button type="button" class="toggle-password" data-target="currentPassword">Afficher</button>
+            </div>
+          </div>
 
-      <div class="msg" id="msg"></div>
+          <div class="form-group">
+            <label for="newPassword">Nouveau mot de passe</label>
+            <div class="password-wrap">
+              <input id="newPassword" name="newPassword" type="password" class="field" required minlength="6" autocomplete="new-password">
+              <button type="button" class="toggle-password" data-target="newPassword">Afficher</button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="confirmPassword">Confirmer le nouveau mot de passe</label>
+            <div class="password-wrap">
+              <input id="confirmPassword" name="confirmPassword" type="password" class="field" required minlength="6" autocomplete="new-password">
+              <button type="button" class="toggle-password" data-target="confirmPassword">Afficher</button>
+            </div>
+          </div>
+
+          <button type="submit" class="btn primary">Modifier mon mot de passe</button>
+        </form>
+
+        <div class="msg" id="msg"></div>
+      </section>
     </div>
   </main>
 
   <script>
-    // Vérifier l'authentification
+    /* ---------- Photo de profil ---------- */
+    const profileAvatar = document.getElementById('profileAvatar');
+    const profileNameEl = document.getElementById('profileName');
+    const changeAvatarBtn = document.getElementById('changeAvatarBtn');
+    const avatarInput = document.getElementById('avatarInput');
+    const removeAvatarBtn = document.getElementById('removeAvatarBtn');
+    const avatarMsg = document.getElementById('avatarMsg');
+    let profileName = 'Mon compte';
+
+    function renderAvatar(avatar) {
+      if (avatar) {
+        profileAvatar.textContent = '';
+        profileAvatar.classList.add('has-photo');
+        profileAvatar.style.backgroundImage = `url("${avatar}")`;
+        removeAvatarBtn.hidden = false;
+      } else {
+        profileAvatar.classList.remove('has-photo');
+        profileAvatar.style.backgroundImage = '';
+        profileAvatar.textContent = (profileName.charAt(0) || '?').toUpperCase();
+        removeAvatarBtn.hidden = true;
+      }
+    }
+
+    function showAvatarMsg(text, type) {
+      avatarMsg.textContent = text;
+      avatarMsg.className = 'msg show ' + type;
+    }
+
+    function clearAvatarMsg() {
+      avatarMsg.textContent = '';
+      avatarMsg.className = 'msg';
+    }
+
+    function loadImage(file) {
+      return new Promise((resolve, reject) => {
+        const url = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
+        img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Image illisible.')); };
+        img.src = url;
+      });
+    }
+
+    async function resizeImage(file, maxSize = 512) {
+      const img = await loadImage(file);
+      const scale = Math.min(1, maxSize / Math.max(img.width, img.height));
+      const width = Math.max(1, Math.round(img.width * scale));
+      const height = Math.max(1, Math.round(img.height * scale));
+      const canvas = document.createElement('canvas');
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, width, height);
+      ctx.drawImage(img, 0, 0, width, height);
+      return canvas.toDataURL('image/jpeg', 0.85);
+    }
+
+    async function saveAvatar(avatar) {
+      const res = await fetch('/api/profile/avatar', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ avatar })
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error((json.errors || ['Impossible d\'enregistrer la photo.']).join(' '));
+      return json.avatar;
+    }
+
+    changeAvatarBtn.addEventListener('click', () => avatarInput.click());
+
+    avatarInput.addEventListener('change', async () => {
+      const file = avatarInput.files && avatarInput.files[0];
+      if (!file) return;
+      clearAvatarMsg();
+
+      if (!/^image\/(png|jpe?g|webp)$/.test(file.type)) {
+        showAvatarMsg('Choisissez une image PNG, JPG ou WebP.', 'error');
+        avatarInput.value = '';
+        return;
+      }
+      if (file.size > 10 * 1024 * 1024) {
+        showAvatarMsg('Image trop lourde (10 Mo maximum).', 'error');
+        avatarInput.value = '';
+        return;
+      }
+
+      changeAvatarBtn.disabled = true;
+      changeAvatarBtn.textContent = 'Envoi...';
+      try {
+        const dataUrl = await resizeImage(file);
+        const saved = await saveAvatar(dataUrl);
+        renderAvatar(saved);
+        showAvatarMsg('Photo de profil mise à jour.', 'success');
+      } catch (err) {
+        showAvatarMsg(err.message || 'Impossible d\'enregistrer la photo.', 'error');
+      } finally {
+        changeAvatarBtn.disabled = false;
+        changeAvatarBtn.textContent = 'Changer la photo';
+        avatarInput.value = '';
+      }
+    });
+
+    removeAvatarBtn.addEventListener('click', async () => {
+      if (!confirm('Supprimer votre photo de profil ?')) return;
+      clearAvatarMsg();
+      removeAvatarBtn.disabled = true;
+      try {
+        const res = await fetch('/api/profile/avatar', { method: 'DELETE' });
+        const json = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error((json.errors || ['Impossible de supprimer la photo.']).join(' '));
+        renderAvatar(null);
+        showAvatarMsg('Photo de profil supprimée.', 'success');
+      } catch (err) {
+        showAvatarMsg(err.message || 'Impossible de supprimer la photo.', 'error');
+      } finally {
+        removeAvatarBtn.disabled = false;
+      }
+    });
+
+    // Vérifier l'authentification et afficher le nom + la photo
     (async () => {
-      const res = await fetch('/api/me');
-      if (!res.ok) window.location.href = '/login.html';
+      try {
+        const res = await fetch('/api/me');
+        if (!res.ok) { window.location.href = '/login.html'; return; }
+        const u = await res.json();
+        profileName = String(u.username || '').trim() || 'Mon compte';
+        profileNameEl.textContent = profileName;
+        renderAvatar(u.avatar || null);
+      } catch (e) {
+        window.location.href = '/login.html';
+      }
     })();
 
     // Déconnexion
@@ -234,7 +275,6 @@
         if (res.ok) {
           showMessage('Mot de passe modifié avec succès.', 'success');
           form.reset();
-          // Remettre les libellés des boutons à "Afficher"
           document.querySelectorAll('.toggle-password').forEach(b => b.textContent = 'Afficher');
         } else {
           showMessage((json.errors || ['Erreur inconnue.']).join(' '), 'error');

@@ -18,14 +18,6 @@
   </script>
 </head>
 <body>
-  <div id="user-bar" style="display:none; text-align:right; padding:12px 32px;
-    background:#1f2a44; color:white; font-size:14px;">
-    Bonjour <strong id="user-name"></strong> —
-   <a href="/dashboard" style="color:#a5b4fc;">Tableau de bord</a>
-   <a href="/profile.html" style="color:#a5b4fc; text-decoration:none;">👤 Mon profil</a>
-   <button id="logout-btn" style="background:none; border:none; color:#a5b4fc;
-   cursor:pointer; font-family:inherit; font-size:14px;">Déconnexion</button>
-</div>
 <div class="app">
 
   <!-- ===== Sidebar ===== -->
@@ -64,7 +56,7 @@
       <div class="brand-mobile"><div class="brand-logo sm" data-icon="wallet"></div><span>Mon Budget</span></div>
 
       <label class="month-picker">
-     <span data-icon="calendar"></span>
+        <span data-icon="calendar"></span>
         <input type="month" id="monthInput" aria-label="Mois affiché">
         <span class="month-text" id="monthText"></span>
         <span data-icon="chevron-down" class="chev"></span>
@@ -72,7 +64,18 @@
 
       <div class="topbar-right">
         <button class="icon-btn" id="themeBtn" aria-label="Changer de thème" data-icon="sun"></button>
-        <div class="user"><span class="avatar">S</span><span class="user-name">Saviote</span></div>
+        <div class="user-menu" id="userMenu">
+          <button class="user" id="userMenuBtn" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Menu du compte">
+            <span class="avatar" id="userAvatar">M</span>
+            <span class="user-name" id="userName">Mon compte</span>
+            <span class="user-chev" data-icon="chevron-down"></span>
+          </button>
+          <div class="user-dropdown" id="userDropdown" role="menu">
+            <a href="/profile.html" role="menuitem"><span data-icon="user"></span>Mon profil</a>
+            <a href="/dashboard" role="menuitem"><span data-icon="layout-dashboard"></span>Tableau de bord</a>
+            <button type="button" id="logoutBtn" role="menuitem"><span data-icon="log-out"></span>Déconnexion</button>
+          </div>
+        </div>
       </div>
     </header>
 
@@ -83,7 +86,7 @@
         <div class="hello">
           <span class="wave">👋</span>
           <div>
-            <h1>Bonjour, Saviote !</h1>
+            <h1 id="greeting">Bonjour !</h1>
             <p>Voici un aperçu de vos dépenses pour ce mois.</p>
           </div>
         </div>
@@ -102,7 +105,7 @@
             <div><div class="kpi-label">Dépense moyenne</div><div class="kpi-value" id="kAvg">—</div><div class="kpi-delta" id="kAvgD"></div></div>
           </article>
           <article class="card kpi">
-            <div class="kpi-icon red" data-icon="calendar"></div>
+            <div class="kpi-icon red" data-icon="trending-up"></div>
             <div><div class="kpi-label">Plus grande dépense</div><div class="kpi-value" id="kMax">—</div><div class="kpi-delta muted" id="kMaxD"></div></div>
           </article>
         </div>

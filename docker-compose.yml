@@ -1,0 +1,17 @@
+services:
+  app:
+    build: .
+    image: mon-budget
+    container_name: mon-budget
+    ports:
+      - "3000:3000"
+    environment:
+      PORT: 3000
+      DB_PATH: /data/budget.db
+      SESSION_SECRET: ${SESSION_SECRET:-change-moi-en-production-1234567890}
+    volumes:
+      - mon-budget-data:/data
+    restart: unless-stopped
+
+volumes:
+  mon-budget-data:

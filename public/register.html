@@ -1,91 +1,101 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Créer un compte — Mon Budget</title>
-  <style>
-    * { box-sizing: border-box; }
-    body { font-family: system-ui, -apple-system, sans-serif; background: #f3f4f6;
-           display: flex; align-items: center; justify-content: center;
-           min-height: 100vh; margin: 0; padding: 20px; }
-    .card { background: white; padding: 40px; border-radius: 12px;
-            box-shadow: 0 10px 30px rgba(0,0,0,.08); max-width: 400px; width: 100%; }
-    h1 { margin: 0 0 8px; font-size: 24px; }
-    p.sub { color: #6b7280; margin: 0 0 24px; font-size: 14px; }
-    label { display: block; font-size: 13px; font-weight: 500;
-            margin: 16px 0 6px; color: #374151; }
-    input { width: 100%; padding: 10px 12px; border: 1px solid #d1d5db;
-            border-radius: 8px; font-size: 14px; font-family: inherit; }
-    input:focus { outline: 2px solid #4f46e5; border-color: transparent; }
-    button { width: 100%; padding: 12px; margin-top: 24px;
-             background: #4f46e5; color: white; border: none;
-             border-radius: 8px; font-size: 15px; font-weight: 600;
-             cursor: pointer; font-family: inherit; }
-    button:hover { background: #4338ca; }
-    button:disabled { opacity: .6; cursor: not-allowed; }
-    .error { background: #fee2e2; color: #b91c1c; padding: 10px 14px;
-             border-radius: 8px; font-size: 13px; margin-top: 16px;
-             display: none; }
-    .error.show { display: block; }
-    .footer { text-align: center; margin-top: 24px; font-size: 14px; color: #6b7280; }
-    .footer a { color: #4f46e5; text-decoration: none; font-weight: 500; }
-    .footer a:hover { text-decoration: underline; }
-
-    /* --- Champ mot de passe avec bouton Afficher/Masquer --- */
-    .password-wrap { position: relative; }
-    .password-wrap input { padding-right: 90px; }
-    .toggle-password {
-      position: absolute;
-      top: 50%;
-      right: 8px;
-      transform: translateY(-50%);
-      background: none;
-      border: none;
-      cursor: pointer;
-      padding: 8px 10px;
-      margin: 0;
-      width: auto;
-      font-size: 13px;
-      font-family: inherit;
-      font-weight: 500;
-      line-height: 1;
-      color: #4f46e5;
-      border-radius: 6px;
-      transition: background .15s;
-    }
-    .toggle-password:hover { background: #eef2ff; }
-  </style>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>👛</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script>
+    (function () {
+      var t = localStorage.getItem('theme');
+      if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', t);
+    })();
+  </script>
 </head>
-<body>
-  <div class="card">
-    <h1>Créer un compte</h1>
-    <p class="sub">Rejoignez Mon Budget en 30 secondes.</p>
+<body class="auth-body">
+  <div class="auth-page">
+    <aside class="auth-hero">
+      <a class="brand auth-brand" href="/">
+        <span class="brand-logo">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="23" height="23" aria-hidden="true"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg>
+        </span>
+        <span class="brand-name">Mon Budget</span>
+      </a>
 
-    <form id="form">
-      <label for="username">Nom d'utilisateur</label>
-      <input id="username" name="username" required minlength="3" autocomplete="username">
-
-      <label for="email">Email</label>
-      <input id="email" name="email" type="email" required autocomplete="email">
-
-      <label for="password">Mot de passe</label>
-      <div class="password-wrap">
-        <input id="password" name="password" type="password" required minlength="6" autocomplete="new-password">
-        <button type="button" class="toggle-password" data-target="password">Afficher</button>
+      <div class="auth-hero-body">
+        <span class="auth-kicker">Nouveau compte</span>
+        <h2>Construisez un budget qui vous ressemble.</h2>
+        <p class="lead">Quelques secondes suffisent pour commencer à suivre vos dépenses et à mieux comprendre où va votre argent.</p>
+        <ul class="auth-points">
+          <li>
+            <span class="pt-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v20"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></span>
+            <div><strong>Ajoutez vos dépenses en un instant</strong><span>Montant, catégorie, date et note : tout est simple.</span></div>
+          </li>
+          <li>
+            <span class="pt-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg></span>
+            <div><strong>Visualisez vos habitudes</strong><span>Graphiques et statistiques sur les six derniers mois.</span></div>
+          </li>
+          <li>
+            <span class="pt-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M8 13h8"/><path d="M8 17h5"/></svg></span>
+            <div><strong>Exportez quand vous voulez</strong><span>Téléchargez vos données en Excel ou en CSV.</span></div>
+          </li>
+        </ul>
       </div>
 
-      <button type="submit">Créer mon compte</button>
-    </form>
+      <p class="auth-hero-foot">© <span id="year"></span> Mon Budget</p>
+    </aside>
 
-    <div class="error" id="error"></div>
+    <main class="auth-main">
+      <div class="auth-card">
+        <div class="auth-mobile-brand">
+          <span class="brand-logo">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="21" height="21" aria-hidden="true"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg>
+          </span>
+          <span>Mon Budget</span>
+        </div>
 
-    <p class="footer">
-      Déjà un compte ? <a href="/login.html">Se connecter</a>
-    </p>
+        <h1>Créer un compte</h1>
+        <p class="auth-sub">Rejoignez Mon Budget en 30 secondes.</p>
+
+        <form id="form">
+          <div class="form-group">
+            <label for="username">Nom d'utilisateur</label>
+            <input id="username" name="username" class="field" required minlength="3" autocomplete="username" placeholder="Votre nom">
+          </div>
+
+          <div class="form-group">
+            <label for="email">Email</label>
+            <input id="email" name="email" type="email" class="field" required autocomplete="email" placeholder="vous@exemple.com">
+          </div>
+
+          <div class="form-group">
+            <label for="password">Mot de passe</label>
+            <div class="password-wrap">
+              <input id="password" name="password" type="password" class="field" required minlength="6" autocomplete="new-password" placeholder="6 caractères minimum">
+              <button type="button" class="toggle-password" data-target="password">Afficher</button>
+            </div>
+          </div>
+
+          <button type="submit" class="btn primary block auth-submit">Créer mon compte</button>
+        </form>
+
+        <div class="auth-error" id="error"></div>
+
+        <p class="auth-footer">
+          Déjà un compte ? <a href="/login.html">Se connecter</a>
+        </p>
+      </div>
+    </main>
   </div>
 
   <script>
+    document.getElementById('year').textContent = new Date().getFullYear();
+
     const form = document.getElementById('form');
     const errorBox = document.getElementById('error');
     const btn = form.querySelector('button[type="submit"]');

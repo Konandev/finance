@@ -1,2 +1,4 @@
 node_modules/
 budget.db*
+sessions.db
+.env

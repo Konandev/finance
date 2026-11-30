@@ -13,13 +13,13 @@ const CATEGORIES = ['Alimentation', 'Transport', 'Loisirs', 'Logement', 'Santé'
 
 /* ---------- Middlewares (ORDRE IMPORTANT) ---------- */
 
-// 1. Parse JSON
-app.use(express.json());
+// 1. Parse JSON (limite relevée pour les photos de profil)
+app.use(express.json({ limit: '3mb' }));
 
 // 2. Fichiers statiques
 app.use(express.static(path.join(__dirname, 'public')));
 
-// 3. Sessions (en mémoire — suffisant pour dev local)
+// 3. Sessions
 app.use(session({
   secret: process.env.SESSION_SECRET || 'change-moi-en-production-1234567890',
   resave: false,
@@ -31,7 +31,7 @@ app.use(session({
   }
 }));
 
-// 4. Routes d'auth (PUBLIQUES — login, register, logout, me)
+// 4. Routes d'auth (PUBLIQUES)
 app.use('/api', authRoutes);
 
 // 5. Protection de toutes les autres routes /api
@@ -58,10 +58,10 @@ function currentMonth() {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
 }
 
-// Builds a WHERE clause from optional ?month= and ?category= filters.
-function buildFilter(q) {
-  const where = [];
-  const params = [];
+// Builds a WHERE clause. Le user_id est TOUJOURS inclus pour isoler les données.
+function buildFilter(q, userId) {
+  const where = ['user_id = ?'];
+  const params = [userId];
   if (isMonth(q.month)) {
     where.push("substr(date, 1, 7) = ?");
     params.push(q.month);
@@ -70,7 +70,7 @@ function buildFilter(q) {
     where.push('category = ?');
     params.push(q.category);
   }
-  return { sql: where.length ? 'WHERE ' + where.join(' AND ') : '', params };
+  return { sql: 'WHERE ' + where.join(' AND '), params };
 }
 
 function validate(body) {
@@ -90,7 +90,7 @@ function validate(body) {
 app.get('/api/categories', (_req, res) => res.json(CATEGORIES));
 
 app.get('/api/expenses', (req, res) => {
-  const { sql, params } = buildFilter(req.query);
+  const { sql, params } = buildFilter(req.query, req.session.userId);
   const limit = Number.parseInt(req.query.limit, 10);
   const rows = db
     .prepare(`SELECT id, amount, category, date, note FROM expenses ${sql} ORDER BY date DESC, id DESC ${limit > 0 ? 'LIMIT ' + limit : ''}`)
@@ -102,39 +102,42 @@ app.post('/api/expenses', (req, res) => {
   const { errors, value } = validate(req.body);
   if (errors.length) return res.status(400).json({ errors });
   const info = db
-    .prepare('INSERT INTO expenses (amount, category, date, note) VALUES (@amount, @category, @date, @note)')
-    .run(value);
+    .prepare('INSERT INTO expenses (user_id, amount, category, date, note) VALUES (@user_id, @amount, @category, @date, @note)')
+    .run({ ...value, user_id: req.session.userId });
   res.status(201).json({ id: info.lastInsertRowid, ...value });
 });
 
 app.put('/api/expenses/:id', (req, res) => {
   const { errors, value } = validate(req.body);
   if (errors.length) return res.status(400).json({ errors });
+  // WHERE user_id = ? pour empêcher la modification des dépenses d'autrui
   const info = db
-    .prepare('UPDATE expenses SET amount=@amount, category=@category, date=@date, note=@note WHERE id=@id')
-    .run({ ...value, id: req.params.id });
+    .prepare('UPDATE expenses SET amount=@amount, category=@category, date=@date, note=@note WHERE id=@id AND user_id=@user_id')
+    .run({ ...value, id: req.params.id, user_id: req.session.userId });
   if (!info.changes) return res.status(404).json({ errors: ['Dépense introuvable.'] });
   res.json({ id: Number(req.params.id), ...value });
 });
 
 app.delete('/api/expenses/:id', (req, res) => {
-  const info = db.prepare('DELETE FROM expenses WHERE id = ?').run(req.params.id);
+  const info = db.prepare('DELETE FROM expenses WHERE id = ? AND user_id = ?')
+    .run(req.params.id, req.session.userId);
   if (!info.changes) return res.status(404).json({ errors: ['Dépense introuvable.'] });
   res.status(204).end();
 });
 
-// Résumé du dashboard : totaux, comparaison au mois précédent, répartition par catégorie
+// Résumé du dashboard
 app.get('/api/summary', (req, res) => {
   const month = isMonth(req.query.month) ? req.query.month : currentMonth();
   const category = CATEGORIES.includes(req.query.category) ? req.query.category : null;
+  const userId = req.session.userId;
 
   const catClause = category ? 'AND category = ?' : '';
-  const monthParams = (m) => (category ? [m, category] : [m]);
+  const monthParams = (m) => (category ? [userId, m, category] : [userId, m]);
 
   const agg = (m) =>
     db
       .prepare(`SELECT COALESCE(SUM(amount),0) AS total, COUNT(*) AS count, COALESCE(MAX(amount),0) AS max
-                FROM expenses WHERE substr(date,1,7) = ? ${catClause}`)
+                FROM expenses WHERE user_id = ? AND substr(date,1,7) = ? ${catClause}`)
       .get(...monthParams(m));
 
   const cur = agg(month);
@@ -142,14 +145,13 @@ app.get('/api/summary', (req, res) => {
 
   const biggest = cur.count
     ? db
-        .prepare(`SELECT category FROM expenses WHERE substr(date,1,7) = ? ${catClause} ORDER BY amount DESC, id DESC LIMIT 1`)
+        .prepare(`SELECT category FROM expenses WHERE user_id = ? AND substr(date,1,7) = ? ${catClause} ORDER BY amount DESC, id DESC LIMIT 1`)
         .get(...monthParams(month))
     : null;
 
-  // La répartition par catégorie ignore le filtre catégorie (sinon un seul secteur)
   const byCategory = db
-    .prepare(`SELECT category, SUM(amount) AS total FROM expenses WHERE substr(date,1,7) = ? GROUP BY category ORDER BY total DESC`)
-    .all(month);
+    .prepare(`SELECT category, SUM(amount) AS total FROM expenses WHERE user_id = ? AND substr(date,1,7) = ? GROUP BY category ORDER BY total DESC`)
+    .all(userId, month);
 
   const pct = (a, b) => (b > 0 ? Math.round(((a - b) / b) * 1000) / 10 : null);
 
@@ -170,27 +172,27 @@ app.get('/api/summary', (req, res) => {
   });
 });
 
-// Évolution sur les N derniers mois (page Statistiques)
+// Évolution mensuelle
 app.get('/api/monthly', (req, res) => {
   const months = Math.min(Math.max(Number.parseInt(req.query.months, 10) || 6, 1), 24);
   const end = isMonth(req.query.month) ? req.query.month : currentMonth();
   const list = [end];
   while (list.length < months) list.unshift(prevMonth(list[0]));
-  const stmt = db.prepare('SELECT COALESCE(SUM(amount),0) AS total FROM expenses WHERE substr(date,1,7) = ?');
-  res.json(list.map((m) => ({ month: m, total: stmt.get(m).total })));
+  const stmt = db.prepare('SELECT COALESCE(SUM(amount),0) AS total FROM expenses WHERE user_id = ? AND substr(date,1,7) = ?');
+  res.json(list.map((m) => ({ month: m, total: stmt.get(req.session.userId, m).total })));
 });
 
 /* ---------- Exports ---------- */
 
-function exportRows(query) {
-  const { sql, params } = buildFilter(query);
+function exportRows(query, userId) {
+  const { sql, params } = buildFilter(query, userId);
   return db.prepare(`SELECT date, category, amount, note FROM expenses ${sql} ORDER BY date DESC, id DESC`).all(...params);
 }
 
 const exportName = (q, ext) => `depenses-${isMonth(q.month) ? q.month : 'toutes'}.${ext}`;
 
 app.get('/api/export/excel', async (req, res) => {
-  const rows = exportRows(req.query);
+  const rows = exportRows(req.query, req.session.userId);
   const wb = new ExcelJS.Workbook();
   wb.creator = 'Mon Budget';
   const ws = wb.addWorksheet('Dépenses', { views: [{ state: 'frozen', ySplit: 1 }] });
@@ -222,12 +224,12 @@ app.get('/api/export/excel', async (req, res) => {
 });
 
 app.get('/api/export/csv', (req, res) => {
-  const rows = exportRows(req.query);
+  const rows = exportRows(req.query, req.session.userId);
   const esc = (v) => `"${String(v).replace(/"/g, '""')}"`;
   const lines = ['Date;Catégorie;Montant (FCFA);Note', ...rows.map((r) => [r.date, esc(r.category), r.amount, esc(r.note)].join(';'))];
   res.setHeader('Content-Type', 'text/csv; charset=utf-8');
   res.setHeader('Content-Disposition', `attachment; filename="${exportName(req.query, 'csv')}"`);
-  res.send('\uFEFF' + lines.join('\r\n')); // BOM pour qu'Excel lise bien les accents
+  res.send('\uFEFF' + lines.join('\r\n'));
 });
 
 app.listen(PORT, () => console.log(`Mon Budget → http://localhost:${PORT}`));
